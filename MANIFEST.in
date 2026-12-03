@@ -1,0 +1,1 @@
+recursive-include van_sales_api *.json *.txt *.js
