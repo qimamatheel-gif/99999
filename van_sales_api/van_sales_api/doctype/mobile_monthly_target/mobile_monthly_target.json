@@ -1,0 +1,69 @@
+{
+  "doctype": "DocType",
+  "name": "Mobile Monthly Target",
+  "module": "Van Sales Api",
+  "engine": "InnoDB",
+  "autoname": "hash",
+  "fields": [
+    {
+      "fieldname": "user",
+      "fieldtype": "Link",
+      "label": "المندوب / المستخدم",
+      "options": "User",
+      "reqd": 1
+    },
+    {
+      "fieldname": "company",
+      "fieldtype": "Link",
+      "label": "الشركة",
+      "options": "Company",
+      "reqd": 1
+    },
+    {
+      "fieldname": "month",
+      "fieldtype": "Date",
+      "label": "أول يوم في الشهر",
+      "reqd": 1,
+      "description": "First day of month"
+    },
+    {
+      "fieldname": "sales_target",
+      "fieldtype": "Currency",
+      "label": "هدف المبيعات الشهري",
+      "default": "0"
+    },
+    {
+      "fieldname": "collection_target",
+      "fieldtype": "Currency",
+      "label": "هدف التحصيل الشهري",
+      "default": "0"
+    },
+    {
+      "fieldname": "target_key",
+      "fieldtype": "Data",
+      "label": "Target Key",
+      "unique": 1,
+      "hidden": 1
+    }
+  ],
+  "field_order": [
+    "user",
+    "company",
+    "month",
+    "sales_target",
+    "collection_target",
+    "target_key"
+  ],
+  "istable": 0,
+  "track_changes": 1,
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1,
+      "report": 1,
+      "export": 1,
+      "create": 1,
+      "write": 1
+    }
+  ]
+}

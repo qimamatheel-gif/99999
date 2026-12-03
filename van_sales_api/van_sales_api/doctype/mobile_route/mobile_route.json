@@ -1,0 +1,69 @@
+{
+  "doctype": "DocType",
+  "name": "Mobile Route",
+  "module": "Van Sales Api",
+  "engine": "InnoDB",
+  "autoname": "hash",
+  "fields": [
+    {
+      "fieldname": "user",
+      "fieldtype": "Link",
+      "label": "المندوب / المستخدم",
+      "options": "User",
+      "reqd": 1
+    },
+    {
+      "fieldname": "company",
+      "fieldtype": "Link",
+      "label": "الشركة",
+      "options": "Company",
+      "reqd": 1
+    },
+    {
+      "fieldname": "route_date",
+      "fieldtype": "Date",
+      "label": "تاريخ خط السير",
+      "reqd": 1
+    },
+    {
+      "fieldname": "sort_mode",
+      "fieldtype": "Select",
+      "label": "ترتيب النظام System أو الأقرب Nearest",
+      "options": "System\nNearest",
+      "default": "System"
+    },
+    {
+      "fieldname": "route_key",
+      "fieldtype": "Data",
+      "label": "Route Key",
+      "unique": 1,
+      "hidden": 1
+    },
+    {
+      "fieldname": "stops",
+      "fieldtype": "Table",
+      "label": "العملاء المخططون",
+      "options": "Mobile Route Stop"
+    }
+  ],
+  "field_order": [
+    "user",
+    "company",
+    "route_date",
+    "sort_mode",
+    "route_key",
+    "stops"
+  ],
+  "istable": 0,
+  "track_changes": 1,
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1,
+      "report": 1,
+      "export": 1,
+      "create": 1,
+      "write": 1
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+{
+  "doctype": "DocType",
+  "name": "Mobile Sales Settings",
+  "module": "Van Sales Api",
+  "autoname": "field:user",
+  "engine": "InnoDB",
+  "field_order": [
+    "user",
+    "company",
+    "customer_group",
+    "allow_manual_discount",
+    "warehouse",
+    "target_warehouse",
+    "price_list",
+    "tax_template",
+    "mode_of_payment",
+    "update_stock",
+    "latitude_field",
+    "longitude_field",
+    "settings_pin",
+    "geofence_enabled",
+    "geofence_radius",
+    "geofence_accuracy",
+    "override_minutes"
+  ],
+  "fields": [
+    {
+      "fieldname": "user",
+      "fieldtype": "Link",
+      "label": "المستخدم",
+      "reqd": 1,
+      "options": "User",
+      "unique": 1
+    },
+    {
+      "fieldname": "company",
+      "fieldtype": "Link",
+      "label": "الشركة",
+      "reqd": 1,
+      "options": "Company"
+    },
+    {
+      "fieldname": "warehouse",
+      "fieldtype": "Link",
+      "label": "مستودع المندوب",
+      "reqd": 1,
+      "options": "Warehouse"
+    },
+    {
+      "fieldname": "target_warehouse",
+      "fieldtype": "Link",
+      "label": "المستودع المستلم الافتراضي",
+      "reqd": 0,
+      "options": "Warehouse"
+    },
+    {
+      "fieldname": "price_list",
+      "fieldtype": "Link",
+      "label": "قائمة مرجعية لعرض الأصناف فقط",
+      "reqd": 0,
+      "options": "Price List",
+      "description": "تسعير الفواتير وعروض الأسعار يعتمد على قائمة العميل؛ لا تُستخدم هذه القائمة بديلًا."
+    },
+    {
+      "fieldname": "tax_template",
+      "fieldtype": "Link",
+      "label": "قالب الضرائب",
+      "reqd": 0,
+      "options": "Sales Taxes and Charges Template"
+    },
+    {
+      "fieldname": "mode_of_payment",
+      "fieldtype": "Link",
+      "label": "طريقة التحصيل الافتراضية",
+      "reqd": 0,
+      "options": "Mode of Payment"
+    },
+    {
+      "fieldname": "update_stock",
+      "fieldtype": "Check",
+      "label": "تحديث المخزون افتراضيًا",
+      "reqd": 0,
+      "default": "1"
+    },
+    {
+      "fieldname": "latitude_field",
+      "fieldtype": "Data",
+      "label": "حقل خط العرض على العميل أو العنوان",
+      "reqd": 0
+    },
+    {
+      "fieldname": "longitude_field",
+      "fieldtype": "Data",
+      "label": "حقل خط الطول على العميل أو العنوان",
+      "reqd": 0
+    },
+    {
+      "fieldname": "settings_pin",
+      "fieldtype": "Password",
+      "label": "رقم الإعدادات السري من 6 إلى 12 رقمًا",
+      "reqd": 1
+    },
+    {
+      "fieldname": "customer_group",
+      "fieldtype": "Link",
+      "options": "Customer Group",
+      "label": "مجموعة عملاء المندوب",
+      "description": "تشمل المجموعة وفروعها. إلزامية للمندوب العادي؛ يطبق القيد على السيرفر."
+    },
+    {
+      "fieldname": "allow_manual_discount",
+      "fieldtype": "Check",
+      "label": "السماح بالخصم اليدوي للمندوب",
+      "default": "0",
+      "description": "يتحكم المسؤول في الخصم اليدوي للفواتير وعروض الأسعار. قواعد التسعير التلقائية تبقى فعالة."
+    },
+    {
+      "fieldname": "geofence_enabled",
+      "fieldtype": "Check",
+      "label": "تفعيل النطاق الجغرافي",
+      "default": "0"
+    },
+    {
+      "fieldname": "geofence_radius",
+      "fieldtype": "Float",
+      "label": "نصف القطر بالمتر، حتى 50",
+      "default": "50"
+    },
+    {
+      "fieldname": "geofence_accuracy",
+      "fieldtype": "Float",
+      "label": "أقصى خطأ GPS مقبول بالمتر",
+      "default": "25"
+    },
+    {
+      "fieldname": "override_minutes",
+      "fieldtype": "Int",
+      "label": "مدة التجاوز بالدقائق، حتى 1440",
+      "default": "15"
+    }
+  ],
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "delete": 1
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC"
+}

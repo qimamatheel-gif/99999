@@ -1,0 +1,21 @@
+{
+  "doctype": "DocType",
+  "name": "Mobile Route Stop",
+  "module": "Van Sales Api",
+  "engine": "InnoDB",
+  "autoname": "hash",
+  "fields": [
+    {
+      "fieldname": "customer",
+      "fieldtype": "Link",
+      "label": "العميل",
+      "options": "Customer",
+      "reqd": 1
+    }
+  ],
+  "field_order": [
+    "customer"
+  ],
+  "istable": 1,
+  "track_changes": 1
+}

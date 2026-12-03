@@ -1,0 +1,113 @@
+{
+  "doctype": "DocType",
+  "name": "Mobile Field Audit",
+  "module": "Van Sales Api",
+  "engine": "InnoDB",
+  "autoname": "hash",
+  "fields": [
+    {
+      "fieldname": "user",
+      "fieldtype": "Link",
+      "label": "المندوب / المستخدم",
+      "options": "User",
+      "reqd": 1
+    },
+    {
+      "fieldname": "company",
+      "fieldtype": "Link",
+      "label": "الشركة",
+      "options": "Company",
+      "reqd": 1
+    },
+    {
+      "fieldname": "customer",
+      "fieldtype": "Link",
+      "label": "العميل",
+      "options": "Customer"
+    },
+    {
+      "fieldname": "operation",
+      "fieldtype": "Data",
+      "label": "نوع العملية"
+    },
+    {
+      "fieldname": "action",
+      "fieldtype": "Data",
+      "label": "إجراء التدقيق"
+    },
+    {
+      "fieldname": "document_type",
+      "fieldtype": "Data",
+      "label": "نوع المستند"
+    },
+    {
+      "fieldname": "document_name",
+      "fieldtype": "Data",
+      "label": "رقم المستند"
+    },
+    {
+      "fieldname": "override_reference",
+      "fieldtype": "Link",
+      "label": "مرجع التجاوز",
+      "options": "Mobile Geo Override"
+    },
+    {
+      "fieldname": "reason",
+      "fieldtype": "Small Text",
+      "label": "سبب التجاوز"
+    },
+    {
+      "fieldname": "latitude",
+      "fieldtype": "Float",
+      "label": "خط العرض",
+      "precision": "8"
+    },
+    {
+      "fieldname": "longitude",
+      "fieldtype": "Float",
+      "label": "خط الطول",
+      "precision": "8"
+    },
+    {
+      "fieldname": "accuracy",
+      "fieldtype": "Float",
+      "label": "دقة الموقع بالمتر"
+    },
+    {
+      "fieldname": "distance",
+      "fieldtype": "Float",
+      "label": "المسافة بالمتر"
+    },
+    {
+      "fieldname": "server_time",
+      "fieldtype": "Datetime",
+      "label": "وقت السيرفر"
+    }
+  ],
+  "field_order": [
+    "user",
+    "company",
+    "customer",
+    "operation",
+    "action",
+    "document_type",
+    "document_name",
+    "override_reference",
+    "reason",
+    "latitude",
+    "longitude",
+    "accuracy",
+    "distance",
+    "server_time"
+  ],
+  "istable": 0,
+  "track_changes": 1,
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1,
+      "report": 1,
+      "export": 1
+    }
+  ]
+}

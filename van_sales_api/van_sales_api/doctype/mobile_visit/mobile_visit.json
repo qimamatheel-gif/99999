@@ -1,0 +1,116 @@
+{
+  "doctype": "DocType",
+  "name": "Mobile Visit",
+  "module": "Van Sales Api",
+  "engine": "InnoDB",
+  "autoname": "hash",
+  "fields": [
+    {
+      "fieldname": "user",
+      "fieldtype": "Link",
+      "label": "المندوب / المستخدم",
+      "options": "User",
+      "reqd": 1
+    },
+    {
+      "fieldname": "company",
+      "fieldtype": "Link",
+      "label": "الشركة",
+      "options": "Company",
+      "reqd": 1
+    },
+    {
+      "fieldname": "customer",
+      "fieldtype": "Link",
+      "label": "العميل",
+      "options": "Customer",
+      "reqd": 1
+    },
+    {
+      "fieldname": "route",
+      "fieldtype": "Link",
+      "label": "خط السير",
+      "options": "Mobile Route"
+    },
+    {
+      "fieldname": "event_id",
+      "fieldtype": "Data",
+      "label": "معرف الزيارة",
+      "reqd": 1
+    },
+    {
+      "fieldname": "started_at",
+      "fieldtype": "Datetime",
+      "label": "وقت الاستلام على السيرفر"
+    },
+    {
+      "fieldname": "device_started_at",
+      "fieldtype": "Datetime",
+      "label": "وقت بدء الزيارة على الجهاز"
+    },
+    {
+      "fieldname": "finished_at",
+      "fieldtype": "Datetime",
+      "label": "وقت إتمام الزيارة على السيرفر"
+    },
+    {
+      "fieldname": "result",
+      "fieldtype": "Select",
+      "label": "نتيجة الزيارة",
+      "options": "\nPositive\nNegative"
+    },
+    {
+      "fieldname": "notes",
+      "fieldtype": "Small Text",
+      "label": "الملاحظات"
+    },
+    {
+      "fieldname": "latitude",
+      "fieldtype": "Float",
+      "label": "خط العرض",
+      "precision": "8"
+    },
+    {
+      "fieldname": "longitude",
+      "fieldtype": "Float",
+      "label": "خط الطول",
+      "precision": "8"
+    },
+    {
+      "fieldname": "accuracy",
+      "fieldtype": "Float",
+      "label": "دقة الموقع بالمتر"
+    },
+    {
+      "fieldname": "offline",
+      "fieldtype": "Check",
+      "label": "محفوظة محليًا قبل الرفع"
+    }
+  ],
+  "field_order": [
+    "user",
+    "company",
+    "customer",
+    "route",
+    "event_id",
+    "started_at",
+    "device_started_at",
+    "finished_at",
+    "result",
+    "notes",
+    "latitude",
+    "longitude",
+    "accuracy",
+    "offline"
+  ],
+  "istable": 0,
+  "track_changes": 1,
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1,
+      "report": 1,
+      "export": 1
+    }
+  ]
+}
