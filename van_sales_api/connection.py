@@ -59,13 +59,14 @@ REQUIRED_COLUMNS["Mobile Sales Settings"] += (
     "geofence_radius",
     "geofence_accuracy",
     "override_minutes",
+    "auto_routes_enabled", "route_field", "visit_day_field", "route_filter", "route_horizon_days",
 )
 for dt in ("Sales Invoice", "Payment Entry"):
     REQUIRED_COLUMNS[dt] = REQUIRED_COLUMNS.get(dt, ()) + ("custom_mobile_user",)
 for dt, cols in {
-    "Mobile Route": ("user", "company", "route_date", "route_key", "sort_mode"),
-    "Mobile Route Stop": ("customer",),
-    "Mobile Visit": ("user", "company", "event_id", "route", "customer", "result"),
+    "Mobile Route": ("user", "company", "route_date", "route_key", "sort_mode", "auto_generated"),
+    "Mobile Route Stop": ("customer", "source_route"),
+    "Mobile Visit": ("user", "company", "event_id", "route", "customer", "result", "summary", "device_finished_at", "sold", "collected"),
     "Mobile Geo Override": (
         "user",
         "company",
@@ -74,14 +75,14 @@ for dt, cols in {
         "expires_at",
         "salt",
         "digest",
-        "used",
+        "used", "allow_reuse", "revoked", "use_count",
     ),
     "Mobile Field Audit": (
         "user",
         "company",
         "customer",
         "operation",
-        "override_reference",
+        "override_reference", "issued_by",
     ),
     "Mobile Monthly Target": (
         "user",
@@ -98,7 +99,10 @@ for dt, cols in {
         f"van_sales_api/doctype/{slug}/{slug}.json",
         f"van_sales_api/doctype/{slug}/{slug}.py",
     )
-REQUIRED_FILES += ("field_ops.py", "pricing.py", "public/js/mobile_sales_settings.js")
+REQUIRED_FILES += ("routes.py", "visit_reports.py", "field_ops.py", "pricing.py", "public/js/mobile_sales_settings.js")
+
+for _report in ("mobile_visit_report", "mobile_geo_exceptions"):
+    REQUIRED_FILES += tuple(f"van_sales_api/report/{_report}/{_report}.{ext}" for ext in ("py", "json", "js"))
 
 
 def schema_readiness():

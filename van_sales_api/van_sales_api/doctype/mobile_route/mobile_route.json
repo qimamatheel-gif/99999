@@ -44,6 +44,13 @@
       "fieldtype": "Table",
       "label": "العملاء المخططون",
       "options": "Mobile Route Stop"
+    },
+    {
+      "fieldname": "auto_generated",
+      "fieldtype": "Check",
+      "label": "خطة مولدة من العملاء",
+      "read_only": 1,
+      "default": "0"
     }
   ],
   "field_order": [
@@ -52,7 +59,8 @@
     "route_date",
     "sort_mode",
     "route_key",
-    "stops"
+    "stops",
+    "auto_generated"
   ],
   "istable": 0,
   "track_changes": 1,

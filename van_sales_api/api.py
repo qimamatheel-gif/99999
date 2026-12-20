@@ -1011,8 +1011,8 @@ def customer_details(customer, company, include_balance=True):
     config = public_settings()
     pairs = [
         (config.get("latitude_field"), config.get("longitude_field")),
-        ("custom_latitude", "custom_longitude"),
         ("latitude", "longitude"),
+        ("custom_latitude", "custom_longitude"),
     ]
     # Explicit configured pair has priority across all permitted sources.
     for lat, lng in pairs:
