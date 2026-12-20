@@ -85,6 +85,26 @@
       "fieldname": "offline",
       "fieldtype": "Check",
       "label": "محفوظة محليًا قبل الرفع"
+    },
+    {
+      "fieldname": "device_finished_at",
+      "fieldtype": "Datetime",
+      "label": "وقت إغلاق الزيارة على الجهاز"
+    },
+    {
+      "fieldname": "summary",
+      "fieldtype": "Small Text",
+      "label": "ملخص ما تم تحقيقه"
+    },
+    {
+      "fieldname": "sold",
+      "fieldtype": "Check",
+      "label": "أفاد المندوب بإتمام بيع"
+    },
+    {
+      "fieldname": "collected",
+      "fieldtype": "Check",
+      "label": "أفاد المندوب بإتمام تحصيل"
     }
   ],
   "field_order": [
@@ -101,7 +121,11 @@
     "latitude",
     "longitude",
     "accuracy",
-    "offline"
+    "offline",
+    "device_finished_at",
+    "summary",
+    "sold",
+    "collected"
   ],
   "istable": 0,
   "track_changes": 1,

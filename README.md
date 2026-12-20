@@ -1,3 +1,5 @@
+> تحديث 0.9.1 / API10: راجع GEO_UPDATE_0.9.1_AR.md في جذر المشروع أو مجلد server للإعداد والاختبارات وحدود التسليم.
+
 # Development server 0.9.0-dev.1 / API9
 
 Additive field operations, geofence/overrides, ERP pricing delegation and protected attribution. Deploy on a test site only, migrate, and use the matching development client. See ../docs/development/DEV_REVIEW_AR.md in the full source archive. Earlier release notes below are historical.

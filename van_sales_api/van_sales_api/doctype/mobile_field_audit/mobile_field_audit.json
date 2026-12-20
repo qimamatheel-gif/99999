@@ -82,6 +82,12 @@
       "fieldname": "server_time",
       "fieldtype": "Datetime",
       "label": "وقت السيرفر"
+    },
+    {
+      "fieldname": "issued_by",
+      "fieldtype": "Link",
+      "label": "المسؤول مصدر الرمز",
+      "options": "User"
     }
   ],
   "field_order": [
@@ -98,7 +104,8 @@
     "longitude",
     "accuracy",
     "distance",
-    "server_time"
+    "server_time",
+    "issued_by"
   ],
   "istable": 0,
   "track_changes": 1,

@@ -11,10 +11,17 @@
       "label": "العميل",
       "options": "Customer",
       "reqd": 1
+    },
+    {
+      "fieldname": "source_route",
+      "fieldtype": "Data",
+      "label": "رقم / اسم خط العميل",
+      "read_only": 1
     }
   ],
   "field_order": [
-    "customer"
+    "customer",
+    "source_route"
   ],
   "istable": 1,
   "track_changes": 1

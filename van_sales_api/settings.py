@@ -16,6 +16,11 @@ ADMIN_GEO = (
     "override_minutes",
     "latitude_field",
     "longitude_field",
+    "auto_routes_enabled",
+    "route_field",
+    "visit_day_field",
+    "route_filter",
+    "route_horizon_days",
 )
 FIELDS = ADMIN_GEO + (
     "allow_manual_discount",
@@ -40,6 +45,8 @@ def validate_document(doc):
     from van_sales_api.field_ops import validate_policy
 
     validate_policy(doc)
+    from van_sales_api.routes import validate_route_settings
+    validate_route_settings(doc)
     if doc.settings_pin and "*" not in doc.settings_pin:
         doc.settings_pin = normalize_pin(doc.settings_pin)
         if not re.fullmatch(r"[0-9]{6,12}", doc.settings_pin):
@@ -191,7 +198,7 @@ def save(values, token=None, pin=None):
         )
 
     def same_setting(field, value):
-        if field in ("latitude_field", "longitude_field"):
+        if field in ("latitude_field", "longitude_field", "route_field", "visit_day_field", "route_filter"):
             return str(value or "").strip() == str(doc.get(field) or "").strip()
         from frappe.utils import flt
 

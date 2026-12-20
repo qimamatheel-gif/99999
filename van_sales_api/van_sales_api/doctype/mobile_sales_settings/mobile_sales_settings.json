@@ -21,7 +21,12 @@
     "geofence_enabled",
     "geofence_radius",
     "geofence_accuracy",
-    "override_minutes"
+    "override_minutes",
+    "auto_routes_enabled",
+    "route_field",
+    "visit_day_field",
+    "route_filter",
+    "route_horizon_days"
   ],
   "fields": [
     {
@@ -123,8 +128,8 @@
     {
       "fieldname": "geofence_radius",
       "fieldtype": "Float",
-      "label": "نصف القطر بالمتر، حتى 50",
-      "default": "50"
+      "label": "نصف القطر بالمتر، حتى 60",
+      "default": "60"
     },
     {
       "fieldname": "geofence_accuracy",
@@ -137,6 +142,35 @@
       "fieldtype": "Int",
       "label": "مدة التجاوز بالدقائق، حتى 1440",
       "default": "15"
+    },
+    {
+      "fieldname": "auto_routes_enabled",
+      "fieldtype": "Check",
+      "label": "توليد خطط الزيارات من بيانات العملاء",
+      "default": "0"
+    },
+    {
+      "fieldname": "route_field",
+      "fieldtype": "Data",
+      "label": "اسم حقل Route على Customer",
+      "default": "route"
+    },
+    {
+      "fieldname": "visit_day_field",
+      "fieldtype": "Data",
+      "label": "اسم حقل Visit Day على Customer",
+      "default": "visit_day"
+    },
+    {
+      "fieldname": "route_filter",
+      "fieldtype": "Data",
+      "label": "خط السير المطلوب (فارغ لجميع خطوط المجموعة)"
+    },
+    {
+      "fieldname": "route_horizon_days",
+      "fieldtype": "Int",
+      "label": "أيام التخطيط القادمة",
+      "default": "30"
     }
   ],
   "permissions": [

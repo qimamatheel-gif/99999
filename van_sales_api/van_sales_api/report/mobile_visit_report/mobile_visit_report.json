@@ -1,0 +1,15 @@
+{
+  "doctype": "Report",
+  "name": "Mobile Visit Report",
+  "ref_doctype": "Mobile Visit",
+  "report_type": "Script Report",
+  "is_standard": "Yes",
+  "module": "Van Sales Api",
+  "add_total_row": 0,
+  "roles": [
+    {
+      "role": "System Manager"
+    }
+  ],
+  "disabled": 0
+}

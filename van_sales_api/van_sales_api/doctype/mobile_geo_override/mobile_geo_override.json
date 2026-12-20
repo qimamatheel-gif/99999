@@ -10,73 +10,105 @@
       "fieldtype": "Link",
       "label": "المندوب / المستخدم",
       "options": "User",
-      "reqd": 1
+      "reqd": 1,
+      "read_only": 1
     },
     {
       "fieldname": "company",
       "fieldtype": "Link",
       "label": "الشركة",
       "options": "Company",
-      "reqd": 1
+      "reqd": 1,
+      "read_only": 1
     },
     {
       "fieldname": "customer",
       "fieldtype": "Link",
-      "label": "العميل",
+      "label": "العميل (فارغ لجميع العملاء المسموحين للمندوب)",
       "options": "Customer",
-      "reqd": 1
+      "reqd": 0,
+      "read_only": 1
     },
     {
       "fieldname": "operation",
       "fieldtype": "Select",
       "label": "نوع العملية",
-      "options": "invoice\nreturn\nreceipt",
-      "reqd": 1
+      "options": "invoice\nreturn\nreceipt\nall",
+      "reqd": 1,
+      "read_only": 1
     },
     {
       "fieldname": "expires_at",
       "fieldtype": "Datetime",
       "label": "تاريخ انتهاء التجاوز",
-      "reqd": 1
+      "reqd": 1,
+      "read_only": 1
     },
     {
       "fieldname": "salt",
       "fieldtype": "Data",
       "label": "Salt",
-      "hidden": 1
+      "hidden": 1,
+      "read_only": 1
     },
     {
       "fieldname": "digest",
       "fieldtype": "Data",
       "label": "Digest",
-      "hidden": 1
+      "hidden": 1,
+      "read_only": 1
     },
     {
       "fieldname": "reason",
       "fieldtype": "Small Text",
       "label": "سبب التجاوز",
-      "reqd": 1
+      "reqd": 1,
+      "read_only": 1
     },
     {
       "fieldname": "used",
       "fieldtype": "Check",
-      "label": "مستخدم"
+      "label": "مستخدم",
+      "read_only": 1
     },
     {
       "fieldname": "used_at",
       "fieldtype": "Datetime",
-      "label": "وقت الاستخدام"
+      "label": "وقت الاستخدام",
+      "read_only": 1
     },
     {
       "fieldname": "used_document",
       "fieldtype": "Data",
-      "label": "المستند المستخدم"
+      "label": "المستند المستخدم",
+      "read_only": 1
     },
     {
       "fieldname": "issued_by",
       "fieldtype": "Link",
       "label": "أصدره",
-      "options": "User"
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "allow_reuse",
+      "fieldtype": "Check",
+      "label": "صالح لعدة عمليات حتى الانتهاء",
+      "read_only": 1,
+      "default": "0"
+    },
+    {
+      "fieldname": "use_count",
+      "fieldtype": "Int",
+      "label": "عدد الاستخدامات",
+      "read_only": 1,
+      "default": "0"
+    },
+    {
+      "fieldname": "revoked",
+      "fieldtype": "Check",
+      "label": "إلغاء التجاوز",
+      "default": "0"
     }
   ],
   "field_order": [
@@ -91,7 +123,10 @@
     "used",
     "used_at",
     "used_document",
-    "issued_by"
+    "issued_by",
+    "allow_reuse",
+    "use_count",
+    "revoked"
   ],
   "istable": 0,
   "track_changes": 1,
@@ -100,7 +135,8 @@
       "role": "System Manager",
       "read": 1,
       "report": 1,
-      "export": 1
+      "export": 1,
+      "write": 1
     }
   ]
 }
