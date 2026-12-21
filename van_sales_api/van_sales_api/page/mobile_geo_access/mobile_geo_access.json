@@ -1,0 +1,13 @@
+{
+  "doctype": "Page",
+  "name": "mobile-geo-access",
+  "page_name": "mobile-geo-access",
+  "title": "رمز تجاوز الموقع",
+  "module": "Van Sales Api",
+  "standard": "Yes",
+  "roles": [
+    {
+      "role": "System Manager"
+    }
+  ]
+}
