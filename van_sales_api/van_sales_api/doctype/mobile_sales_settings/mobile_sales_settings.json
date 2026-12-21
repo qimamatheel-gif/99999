@@ -26,7 +26,10 @@
     "route_field",
     "visit_day_field",
     "route_filter",
-    "route_horizon_days"
+    "route_horizon_days",
+    "visit_enabled_field",
+    "visit_frequency_field",
+    "visit_sequence_field"
   ],
   "fields": [
     {
@@ -141,7 +144,8 @@
       "fieldname": "override_minutes",
       "fieldtype": "Int",
       "label": "مدة التجاوز بالدقائق، حتى 1440",
-      "default": "15"
+      "default": "15",
+      "hidden": 1
     },
     {
       "fieldname": "auto_routes_enabled",
@@ -152,14 +156,13 @@
     {
       "fieldname": "route_field",
       "fieldtype": "Data",
-      "label": "اسم حقل Route على Customer",
-      "default": "route"
+      "label": "حقل Route إضافي، اختياري"
     },
     {
       "fieldname": "visit_day_field",
       "fieldtype": "Data",
       "label": "اسم حقل Visit Day على Customer",
-      "default": "visit_day"
+      "default": "custom_mobile_visit_day"
     },
     {
       "fieldname": "route_filter",
@@ -170,7 +173,26 @@
       "fieldname": "route_horizon_days",
       "fieldtype": "Int",
       "label": "أيام التخطيط القادمة",
-      "default": "30"
+      "default": "30",
+      "hidden": 1
+    },
+    {
+      "fieldname": "visit_enabled_field",
+      "fieldtype": "Data",
+      "label": "حقل تفعيل زيارة العميل",
+      "default": "custom_mobile_visit_enabled"
+    },
+    {
+      "fieldname": "visit_frequency_field",
+      "fieldtype": "Data",
+      "label": "حقل تكرار الزيارة",
+      "default": "custom_mobile_visit_frequency"
+    },
+    {
+      "fieldname": "visit_sequence_field",
+      "fieldtype": "Data",
+      "label": "حقل Visit Sequence — دورة A/B",
+      "default": "custom_mobile_visit_sequence"
     }
   ],
   "permissions": [

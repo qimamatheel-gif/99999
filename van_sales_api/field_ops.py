@@ -216,43 +216,7 @@ def pin_digest(salt, pin):
 @frappe.whitelist(methods=["POST"])
 def issue_override(user, customer=None, operation="all", reason=None, minutes=None):
     manager()
-    if operation not in (*OPS, "all") or not str(reason or "").strip():
-        frappe.throw(_("اختر العملية وأدخل سبب التجاوز"))
-    config = profile(user)
-    user = config.user or user
-    validate_policy(config)
-    if customer:
-        from van_sales_api.routes import check_assigned_customer
-        check_assigned_customer(config, frappe.get_doc("Customer", customer))
-    duration = policy_number({"minutes": minutes}, "minutes", int(config.get("override_minutes") or 15))
-    if duration != int(duration) or not 1 <= duration <= 1440:
-        frappe.throw(_("اختر مدة صحيحة من دقيقة إلى يوم كامل"))
-    pin = "".join(secrets.choice("0123456789") for _ in range(8))
-    salt = secrets.token_hex(24)
-    expiry = now() + timedelta(minutes=int(duration))
-    record = frappe.get_doc(
-        dict(
-            doctype="Mobile Geo Override",
-            user=user,
-            company=config.company,
-            customer=customer,
-            operation=operation,
-            expires_at=expiry,
-            salt=salt,
-            digest=pin_digest(salt, pin),
-            reason=str(reason).strip()[:1000],
-            issued_by=frappe.session.user,
-            used=0,
-            allow_reuse=1,
-            use_count=0,
-        )
-    )
-    trusted_override_write(record, insert=True)
-    return {
-        "reference": record.name,
-        "pin": pin,
-        "expires_at": str(expiry),
-    }  # shown once; never stored in plaintext
+    frappe.throw(_("استخدم شاشة رمز تجاوز الموقع لإصدار رمز المستخدم من أربعة أرقام"))
 
 
 def consume_override(config, customer, operation, context, doc):
@@ -304,20 +268,31 @@ def consume_override(config, customer, operation, context, doc):
             token.used_document = doc.name
             trusted_override_write(token)
             audit(
-                config, customer, operation, "override", doc, audit_point(context), ref, token.reason,
-                issued_by=token.get("issued_by")
+                config,
+                customer,
+                operation,
+                "override",
+                doc,
+                audit_point(context),
+                ref,
+                token.reason,
+                issued_by=token.get("issued_by"),
             )
 
 
 def guard(doc, context=None, stage="save"):
     """Called after an idempotency hit check, inside the financial DB transaction."""
-    if doc.doctype not in ("Sales Invoice", "Payment Entry"):
+    if doc.doctype not in ("Sales Invoice", "Payment Entry", "Mobile Visit"):
         return
     doc.flags.mobile_geo_stage = stage
     operation = (
-        "receipt"
-        if doc.doctype == "Payment Entry"
-        else "return" if doc.get("is_return") else "invoice"
+        "visit"
+        if doc.doctype == "Mobile Visit"
+        else (
+            "receipt"
+            if doc.doctype == "Payment Entry"
+            else "return" if doc.get("is_return") else "invoice"
+        )
     )
     customer = doc.get("party") if operation == "receipt" else doc.get("customer")
     if operation == "receipt" and (
@@ -335,9 +310,10 @@ def guard(doc, context=None, stage="save"):
     raw = api().parse(context) if context else {}
     if not isinstance(raw, dict):
         fail("بيانات الموقع غير صالحة")
-    if raw.get("override_reference"):
-        # Overrides also cover denied permissions/no fix; missing GPS remains explicit in audit.
-        consume_override(config, customer, operation, raw, doc)
+    if raw.get("access_token"):
+        from van_sales_api.geo_access import authorize
+
+        authorize(config, customer, operation, raw, doc, record=stage != "preflight")
         checked_mobile(doc)
         return
     location = gps(raw, flt(config.get("geofence_accuracy")) or 25)
@@ -378,7 +354,7 @@ def day_route(day=None):
         pluck="name",
         limit_page_length=1,
     )
-    if not names:
+    if not names or getdate(day) > getdate(nowdate()):
         return {
             "company": config.company,
             "date": day,
@@ -421,8 +397,13 @@ def day_route(day=None):
             "finished_at",
             "result",
             "notes",
-            "event_id", "route",
-            "device_started_at", "device_finished_at", "summary", "sold", "collected",
+            "event_id",
+            "route",
+            "device_started_at",
+            "device_finished_at",
+            "summary",
+            "sold",
+            "collected",
         ],
         limit_page_length=0,
     )
@@ -433,7 +414,9 @@ def day_route(day=None):
         "date": day,
         "route": route.name,
         "sort_mode": route.sort_mode,
-        "route_label": ", ".join(sorted({r.get("source_route") for r in stops if r.get("source_route")})),
+        "route_label": ", ".join(
+            sorted({r.get("source_route") for r in stops if r.get("source_route")})
+        ),
         "stops": stops,
         "visits": visits,
         "synced_at": str(now()),
@@ -441,7 +424,8 @@ def day_route(day=None):
 
 
 @frappe.whitelist(methods=["POST"])
-def record_visit(event):
+def record_visit(event, location_context=None):
+    redact_location_context()
     api().auth()
     event = api().parse(event)
     if not isinstance(event, dict):
@@ -454,7 +438,9 @@ def record_visit(event):
     notes = str(event.get("notes") or "").strip()
     summary = str(event.get("summary") or "").strip()
     if result and (result not in ("Positive", "Negative") or not notes or not summary):
-        frappe.throw(_("لإغلاق الزيارة اختر النتيجة واكتب الملاحظات وملخص ما تم تحقيقه"))
+        frappe.throw(
+            _("لإغلاق الزيارة اختر النتيجة واكتب الملاحظات وملخص ما تم تحقيقه")
+        )
     if len(notes) > 2000 or len(summary) > 2000:
         frappe.throw(_("ملاحظات الزيارة أو ملخصها أطول من الحد المسموح"))
     config = profile()
@@ -476,6 +462,10 @@ def record_visit(event):
                 fail("معرف الزيارة مستخدم لعملية مختلفة")
         else:
             point = event.get("location") or {}
+            if config.get("geofence_enabled"):
+                point = audit_point(
+                    api().parse(location_context) if location_context else {}
+                )
             if not isinstance(point, dict):
                 frappe.throw(_("إحداثيات زيارة غير صالحة"))
             # Visits may be reported offline/without a fix; never count as financial GPS authorization.
@@ -504,31 +494,49 @@ def record_visit(event):
                     latitude=point.get("latitude"),
                     longitude=point.get("longitude"),
                     accuracy=point.get("accuracy"),
+                    location_available=bool(point),
                 )
             )
+            visit.flags = getattr(visit, "flags", None) or frappe._dict()
+            guard(visit, location_context, stage="visit_start")
             visit.insert(ignore_permissions=True, set_name=key)
-            if point:
-                expected = customer_point(customer, config)
-                if expected.get("latitude") is not None and expected.get("longitude") is not None:
-                    distance = distance_meters(point["latitude"], point["longitude"], expected["latitude"], expected["longitude"])
-                    if distance > (flt(config.get("geofence_radius")) or 60):
-                        visit.flags.mobile_geo_stage = "visit"
-                        audit(config, customer, "visit", "visit_outside", visit, point, distance=distance)
+            finalize_audit(visit)
         result = event.get("result")
         if result:
             if result not in ("Positive", "Negative"):
                 frappe.throw(_("نتيجة الزيارة غير صالحة"))
-            if visit.result and (visit.result != result or visit.notes != notes or visit.get("summary") != summary):
+            if visit.result and (
+                visit.result != result
+                or visit.notes != notes
+                or visit.get("summary") != summary
+            ):
                 fail("انتهت الزيارة بالفعل؛ لا يمكن تغيير نتيجتها بنفس المعرف")
             if not visit.result:
+                visit.flags = getattr(visit, "flags", None) or frappe._dict()
+                guard(visit, location_context, stage="visit_finish")
+                finish = (
+                    audit_point(
+                        api().parse(location_context) if location_context else {}
+                    )
+                    if config.get("geofence_enabled")
+                    else {}
+                )
+                visit.finish_latitude = finish.get("latitude")
+                visit.finish_longitude = finish.get("longitude")
+                visit.finish_accuracy = finish.get("accuracy")
+                visit.finish_location_available = bool(finish)
                 visit.result = result
                 visit.notes = notes
                 visit.summary = summary
                 visit.sold = 1 if event.get("sold") in (1, True) else 0
                 visit.collected = 1 if event.get("collected") in (1, True) else 0
-                visit.device_finished_at = visit_time(event.get("device_finished_at")) or now()
+                visit.device_finished_at = (
+                    visit_time(event.get("device_finished_at")) or now()
+                )
                 start = visit.get("device_started_at")
-                if start and visit.device_finished_at < datetime.fromisoformat(str(start)):
+                if start and visit.device_finished_at < datetime.fromisoformat(
+                    str(start)
+                ):
                     frappe.throw(_("وقت إغلاق الزيارة يسبق وقت بدئها"))
                 visit.finished_at = now()
                 visit.save(ignore_permissions=True)
@@ -615,8 +623,20 @@ def performance(from_date=None, to_date=None):
             "company": config.company,
             "route": ["in", [r.name for r in routes] or ["__NO_ROUTES__"]],
         },
-        fields=["name", "route", "customer", "result", "notes", "started_at", "finished_at",
-                "device_started_at", "device_finished_at", "summary", "sold", "collected"],
+        fields=[
+            "name",
+            "route",
+            "customer",
+            "result",
+            "notes",
+            "started_at",
+            "finished_at",
+            "device_started_at",
+            "device_finished_at",
+            "summary",
+            "sold",
+            "collected",
+        ],
         limit_page_length=0,
     )
     route_dates = {r.name: str(r.route_date) for r in routes}
@@ -627,6 +647,7 @@ def performance(from_date=None, to_date=None):
                 planned.add((r.name, stop.customer))
     visits = [v for v in visits if (v.route, v.customer) in planned]
     from van_sales_api.visit_reports import enrich_visits
+
     enrich_visits(visits, sales, receipts, route_dates)
     completed = {
         (v.route, v.customer) for v in visits if v.result in ("Positive", "Negative")
@@ -749,7 +770,21 @@ def daily_pdf(day=None):
             data["receipts"],
             ["posting_date", "name", "party", "paid_amount"],
         ),
-        ("الزيارات", data["visits"], ["customer", "route", "result", "device_started_at", "device_finished_at", "summary", "notes", "sales_amount", "collection_amount"]),
+        (
+            "الزيارات",
+            data["visits"],
+            [
+                "customer",
+                "route",
+                "result",
+                "device_started_at",
+                "device_finished_at",
+                "summary",
+                "notes",
+                "sales_amount",
+                "collection_amount",
+            ],
+        ),
         ("المتبقي", data["remaining_customers"], ["date", "customer"]),
     ]:
         labels = {
@@ -764,9 +799,12 @@ def daily_pdf(day=None):
             "started_at": "وقت التسجيل",
             "notes": "الملاحظات",
             "date": "التاريخ",
-            "route": "خط السير", "device_started_at": "فتح الزيارة (الجهاز)",
-            "device_finished_at": "إغلاق الزيارة (الجهاز)", "summary": "ملخص الإنجاز",
-            "sales_amount": "مبيعات العميل في اليوم", "collection_amount": "تحصيل العميل في اليوم",
+            "route": "خط السير",
+            "device_started_at": "فتح الزيارة (الجهاز)",
+            "device_finished_at": "إغلاق الزيارة (الجهاز)",
+            "summary": "ملخص الإنجاز",
+            "sales_amount": "مبيعات العميل في اليوم",
+            "collection_amount": "تحصيل العميل في اليوم",
         }
         header = "<tr>" + "".join(cell(labels[f]) for f in fields) + "</tr>"
         body = "".join(
@@ -893,7 +931,10 @@ def redact_location_context():
 def customer_point(customer, config):
     """Financial gate uses the configured Customer fields only, never a fallback Address."""
     doc = api().read_doc("Customer", customer)
-    fields = (config.get("latitude_field") or "latitude", config.get("longitude_field") or "longitude")
+    fields = (
+        config.get("latitude_field") or "latitude",
+        config.get("longitude_field") or "longitude",
+    )
     a, b = (api().readable_field(doc, field) for field in fields)
     try:
         distance_meters(a, b, a, b)
@@ -919,10 +960,10 @@ def check_operation_location(location_context, payload=None, doctype=None, name=
     """Committed non-financial preflight records denied attempts without committing a failed invoice.
     The actual financial endpoint still rechecks the fresh fix and consumes the authorization.
     """
+    redact_location_context()
     api().auth()
     config = profile()
     raw = api().parse(location_context)
-    redact_location_context()
     if not isinstance(raw, dict):
         fail("بيانات الموقع غير صالحة")
     if payload:
@@ -935,7 +976,11 @@ def check_operation_location(location_context, payload=None, doctype=None, name=
         if doctype not in ("Sales Invoice", "Payment Entry"):
             fail("نوع مستند غير صالح")
         source = api().read_doc(doctype, name)
-        operation = "receipt" if doctype == "Payment Entry" else "return" if source.is_return else "invoice"
+        operation = (
+            "receipt"
+            if doctype == "Payment Entry"
+            else "return" if source.is_return else "invoice"
+        )
         customer = source.party if operation == "receipt" else source.customer
     if operation == "quotation_invoice":
         source = api().read_doc("Quotation", values.get("quotation"))
@@ -943,16 +988,30 @@ def check_operation_location(location_context, payload=None, doctype=None, name=
             fail("عرض السعر لا يطابق الشركة أو العميل")
         customer = source.party_name
         operation = "invoice"
-    if operation not in OPS:
+    if operation not in (*OPS, "visit"):
         fail("نوع عملية غير صالح")
     api().read_doc("Customer", customer)
-    if raw.get("override_reference") or not config.get("geofence_enabled"):
+    if not config.get("geofence_enabled"):
         return {"allowed": True}  # No PIN consumption in preflight.
     from types import SimpleNamespace
-    doc = SimpleNamespace(doctype="Payment Entry" if operation == "receipt" else "Sales Invoice",
-        name=name or "", company=config.company, flags=frappe._dict(),
-        payment_type="Receive", party_type="Customer",
-        get=lambda key: {"customer": customer, "party": customer, "is_return": operation == "return"}.get(key))
+
+    doc = SimpleNamespace(
+        doctype=(
+            "Mobile Visit"
+            if operation == "visit"
+            else "Payment Entry" if operation == "receipt" else "Sales Invoice"
+        ),
+        name=name or "",
+        company=config.company,
+        flags=frappe._dict(),
+        payment_type="Receive",
+        party_type="Customer",
+        get=lambda key: {
+            "customer": customer,
+            "party": customer,
+            "is_return": operation == "return",
+        }.get(key),
+    )
     try:
         guard(doc, raw, stage="preflight")
         return {"allowed": True}
@@ -966,16 +1025,40 @@ def check_operation_location(location_context, payload=None, doctype=None, name=
         distance = None
         target = customer_point(customer, config)
         if point and target.get("latitude") is not None:
-            distance = distance_meters(point["latitude"], point["longitude"], target["latitude"], target["longitude"])
-        audit(config, customer, operation, "blocked", doc, point, reason=str(exc), distance=distance)
-        return {"allowed": False, "message": str(exc), "distance": distance}
+            distance = distance_meters(
+                point["latitude"],
+                point["longitude"],
+                target["latitude"],
+                target["longitude"],
+            )
+        audit(
+            config,
+            customer,
+            operation,
+            "blocked",
+            doc,
+            point,
+            reason=str(exc),
+            distance=distance,
+        )
+        return {
+            "allowed": False,
+            "message": str(exc),
+            "distance": distance,
+            "needs_override": True,
+        }
 
 
 def trusted_override_write(doc, insert=False):
     trusted = getattr(frappe.local, "van_sales_override_objects", None) or set()
-    trusted.add(id(doc)); frappe.local.van_sales_override_objects = trusted
+    trusted.add(id(doc))
+    frappe.local.van_sales_override_objects = trusted
     try:
-        return doc.insert(ignore_permissions=True) if insert else doc.save(ignore_permissions=True)
+        return (
+            doc.insert(ignore_permissions=True)
+            if insert
+            else doc.save(ignore_permissions=True)
+        )
     finally:
         trusted.discard(id(doc))
 

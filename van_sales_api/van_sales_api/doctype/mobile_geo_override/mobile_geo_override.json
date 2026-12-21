@@ -109,6 +109,45 @@
       "fieldtype": "Check",
       "label": "إلغاء التجاوز",
       "default": "0"
+    },
+    {
+      "fieldname": "access_mode",
+      "fieldtype": "Data",
+      "label": "آلية التجاوز",
+      "read_only": 1
+    },
+    {
+      "fieldname": "activated_at",
+      "fieldtype": "Datetime",
+      "label": "وقت التفعيل",
+      "read_only": 1
+    },
+    {
+      "fieldname": "grant_expires_at",
+      "fieldtype": "Datetime",
+      "label": "انتهاء السماح",
+      "read_only": 1
+    },
+    {
+      "fieldname": "grant_salt",
+      "fieldtype": "Data",
+      "label": "Grant Salt",
+      "hidden": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "grant_digest",
+      "fieldtype": "Data",
+      "label": "Grant Digest",
+      "hidden": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "session_hash",
+      "fieldtype": "Data",
+      "label": "Session Binding",
+      "hidden": 1,
+      "read_only": 1
     }
   ],
   "field_order": [
@@ -126,7 +165,13 @@
     "issued_by",
     "allow_reuse",
     "use_count",
-    "revoked"
+    "revoked",
+    "access_mode",
+    "activated_at",
+    "grant_expires_at",
+    "grant_salt",
+    "grant_digest",
+    "session_hash"
   ],
   "istable": 0,
   "track_changes": 1,

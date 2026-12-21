@@ -26,7 +26,5 @@ for _doctype in ("Customer", "Address", "Contact"):
         "validate": "van_sales_api.field_ops.protect_customer_location"
     }
 
-# Rebuild only future auto-generated plans. Started/past plans remain snapshots.
-doc_events["Customer"]["on_update"] = "van_sales_api.routes.customer_updated"
-doc_events["Mobile Sales Settings"] = {"on_update": "van_sales_api.routes.settings_updated"}
-scheduler_events = {"daily": ["van_sales_api.routes.scheduled_routes"]}
+# One plan for the current site-local day; no hooks generate future plans.
+scheduler_events = {"cron": {"0 0 * * *": ["van_sales_api.routes.scheduled_routes"]}}

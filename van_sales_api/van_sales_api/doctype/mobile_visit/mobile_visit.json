@@ -105,6 +105,31 @@
       "fieldname": "collected",
       "fieldtype": "Check",
       "label": "أفاد المندوب بإتمام تحصيل"
+    },
+    {
+      "fieldname": "location_available",
+      "fieldtype": "Check",
+      "label": "موقع بدء الزيارة متوفر"
+    },
+    {
+      "fieldname": "finish_latitude",
+      "fieldtype": "Float",
+      "label": "خط عرض الإغلاق"
+    },
+    {
+      "fieldname": "finish_longitude",
+      "fieldtype": "Float",
+      "label": "خط طول الإغلاق"
+    },
+    {
+      "fieldname": "finish_accuracy",
+      "fieldtype": "Float",
+      "label": "دقة موقع الإغلاق"
+    },
+    {
+      "fieldname": "finish_location_available",
+      "fieldtype": "Check",
+      "label": "موقع الإغلاق متوفر"
     }
   ],
   "field_order": [
@@ -125,7 +150,12 @@
     "device_finished_at",
     "summary",
     "sold",
-    "collected"
+    "collected",
+    "location_available",
+    "finish_latitude",
+    "finish_longitude",
+    "finish_accuracy",
+    "finish_location_available"
   ],
   "istable": 0,
   "track_changes": 1,

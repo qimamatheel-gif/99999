@@ -51,6 +51,13 @@
       "label": "خطة مولدة من العملاء",
       "read_only": 1,
       "default": "0"
+    },
+    {
+      "fieldname": "plan_version",
+      "fieldtype": "Int",
+      "label": "نسخة توليد الخطة",
+      "default": "0",
+      "read_only": 1
     }
   ],
   "field_order": [
@@ -60,7 +67,8 @@
     "sort_mode",
     "route_key",
     "stops",
-    "auto_generated"
+    "auto_generated",
+    "plan_version"
   ],
   "istable": 0,
   "track_changes": 1,

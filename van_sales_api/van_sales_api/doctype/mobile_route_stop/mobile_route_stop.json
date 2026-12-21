@@ -17,11 +17,24 @@
       "fieldtype": "Data",
       "label": "رقم / اسم خط العميل",
       "read_only": 1
+    },
+    {
+      "fieldname": "visit_sequence",
+      "fieldtype": "Data",
+      "label": "دورة الزيارة A/B"
+    },
+    {
+      "fieldname": "customer_group",
+      "fieldtype": "Link",
+      "label": "مجموعة العميل",
+      "options": "Customer Group"
     }
   ],
   "field_order": [
     "customer",
-    "source_route"
+    "source_route",
+    "visit_sequence",
+    "customer_group"
   ],
   "istable": 1,
   "track_changes": 1

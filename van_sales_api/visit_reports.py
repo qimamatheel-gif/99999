@@ -107,7 +107,7 @@ def visit_report(filters=None):
 def geo_report(filters=None):
     first,last,base,values=report_filters(filters)
     rows=bounded("Mobile Field Audit", filters={**base, "server_time": ["between", [str(first)+" 00:00:00", str(last)+" 23:59:59.999999"]],
-        "action":["in",["blocked:preflight","visit_outside:visit","override:save","override:edit","override:submit","override:convert"]]},
+        "action":["in",["blocked:preflight","visit_outside:visit","override:save","override:edit","override:submit","override:convert","override:visit_start","override:visit_finish"]]},
         fields=["user","customer","issued_by","action","operation","override_reference","document_name","server_time","latitude","longitude","distance","reason"],order_by="server_time desc")
     groups=defaultdict(int)
     for row in rows:groups[(row.user,row.customer,row.issued_by or "",row.action)] += 1

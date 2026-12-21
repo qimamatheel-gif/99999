@@ -33,6 +33,7 @@ def ensure_quotation_link():
 
 def ensure_mobile_policy():
     ensure_quotation_link()
+    ensure_customer_visit_fields()
     from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
     from van_sales_api.customer_pricing import MANUAL_FIELD
 
@@ -76,3 +77,45 @@ def ensure_mobile_policy():
             ]
     if pending:
         create_custom_fields(pending, update=False)
+
+
+def ensure_customer_visit_fields():
+    from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
+
+    definitions = [
+        dict(
+            fieldname="custom_mobile_visit_enabled",
+            fieldtype="Check",
+            label="تفعيل زيارة المندوب",
+            default="0",
+        ),
+        dict(
+            fieldname="custom_mobile_visit_day",
+            fieldtype="Select",
+            label="يوم الزيارة",
+            options="\nSaturday\nSunday\nMonday\nTuesday\nWednesday\nThursday\nFriday",
+        ),
+        dict(
+            fieldname="custom_mobile_visit_frequency",
+            fieldtype="Select",
+            label="تكرار الزيارة",
+            options="Weekly\nTwice Monthly\nMonthly",
+            default="Weekly",
+        ),
+        dict(
+            fieldname="custom_mobile_visit_sequence",
+            fieldtype="Select",
+            label="Visit Sequence — دورة الزيارة A/B",
+            options="\nA\nB",
+        ),
+    ]
+    missing = []
+    meta = frappe.get_meta("Customer")
+    for definition in definitions:
+        old = meta.get_field(definition["fieldname"])
+        if old and old.fieldtype != definition["fieldtype"]:
+            frappe.throw("Incompatible Customer field: " + definition["fieldname"])
+        if not old:
+            missing.append(definition)
+    if missing:
+        create_custom_fields({"Customer": missing}, update=False)
